@@ -9,19 +9,23 @@ is_desktop() { test -n "$_desktop"; }
 is_mounted() { test -n "$(lsblk -no MOUNTPOINTS "$1")"; }
 
 is_device() { test -e "$1"; }
-is_hostname() { case $1 in '' | *[!a-zA-Z0-9-]*) return 1 ;; esac }
+is_hostname() { case $1 in '' | *[!a-zA-Z0-9-]*) return 1 ;; esac; }
 is_not_empty() { test -n "$1"; }
 
 get_uuid() { blkid -o export "$1" | grep ^UUID | cut -d= -f2; }
-value_of() { case ${1:-} in -* | '') ;; *) printf '%s\n' "$1" ;; esac }
+value_of() { case ${1:-} in -* | '') ;; *) printf '%s\n' "$1" ;; esac; }
 
 ask() { printf '%s: ' "$1" >&2 && read -r _answer && echo "$_answer"; }
 ask_default() { { _answer=$(ask "$1 [$2]") || true; } && echo "${_answer:-$2}"; }
 ask_until() { while true; do _answer=$(ask "$1") && "$2" "$_answer" && echo "$_answer" && return; done; }
 ask_password() {
   while true; do
-    printf 'Password: ' >&2; IFS= read -rs _answer || return 1; echo >&2
-    printf 'Confirm password: ' >&2; IFS= read -rs _confirm || return 1; echo >&2
+    printf 'Password: ' >&2
+    IFS= read -rs _answer || return 1
+    echo >&2
+    printf 'Confirm password: ' >&2
+    IFS= read -rs _confirm || return 1
+    echo >&2
     is_not_empty "$_answer" && [ "$_confirm" = "$_answer" ] && printf '%s\n' "$_answer" && return
   done
 }
@@ -67,7 +71,7 @@ echo " - Timezone: $_timezone"
 if is_desktop; then echo ' - Desktop profile: yes'; fi
 echo ''
 echo "All data from devices $_boot_dev $_swap_dev $_root_dev will be erased!"
-printf 'Press any key to continue...' && read -r _
+printf 'Press enter to continue...' && read -r _
 echo ''
 
 if is_mounted "$_swap_dev"; then swapoff "$_swap_dev"; fi

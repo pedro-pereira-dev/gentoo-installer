@@ -140,7 +140,7 @@ echo '*/* gentoo-installer-make.conf' >>/mnt/etc/portage/package.env
 chroot /mnt /bin/bash -c 'emerge-webrsync'
 
 if is_desktop; then
-  _profile=$(chroot /mnt /bin/bash -c 'eselect profile list' | awk '$2 ~ /\/desktop\/systemd$/ {print $2; exit}')
+  _profile=$(chroot /mnt /bin/bash -c 'eselect profile list' | awk '$2 ~ /\/desktop\/systemd$/ && !p {print $2; p=1}')
   chroot /mnt /bin/bash -c "eselect profile set $_profile"
 fi
 

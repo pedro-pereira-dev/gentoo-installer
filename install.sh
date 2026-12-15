@@ -115,7 +115,7 @@ if [ "$_make_jobs" -gt "$_ram_jobs" ]; then _make_jobs=$_ram_jobs; fi
 if [ "$_make_jobs" -lt 1 ]; then _make_jobs=1; fi
 
 mkdir -p /mnt/etc/portage/env
-echo '*/* gentoo-installer-make.conf' >>/mnt/etc/portage/package.env
+echo '*/* gentoo-installer-make.conf' >/mnt/etc/portage/package.env
 {
   echo '# compiler flags targetting system'
   echo 'RUSTFLAGS="$RUSTFLAGS -C target-cpu=native"'
@@ -163,5 +163,7 @@ chroot /mnt /bin/bash -c 'emerge --ask=n sys-kernel/gentoo-kernel-bin sys-kernel
 chroot /mnt /bin/bash -c 'eselect news read --quiet all'
 
 printf '[Match]\nKind=!*\nType=ether\n\n[Network]\nDHCP=yes\n' >/mnt/etc/systemd/network/50-dhcp.network
+mkdir -p /mnt/etc/systemd/resolved.conf.d && printf '[Resolve]\nDNSSEC=no\n' >/mnt/etc/systemd/resolved.conf.d/dnssec.conf
 echo "root:$_password" | chroot /mnt /usr/sbin/chpasswd
+ln -sf /run/systemd/resolve/stub-resolv.conf /mnt/etc/resolv.conf
 exit 0
